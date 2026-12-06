@@ -37,9 +37,12 @@ class OrderProductList(generics.ListAPIView):
     queryset = OrderProduct.objects.filter(ordered=True)
     serializer_class = OrderProductSerializer
     permission_classes = [permissions.IsAuthenticated]
+    def get_queryset(self):
+        return OrderProduct.objects.filter(ordered=True, user=self.request.user)
+
     filter_fields = ('order', 'payment', 'user', 'product', 'quantity', 'product_price', 'ordered', 'created_at', 'updated_at')
     search_fields = ('^payment__payment_id',)
 
-    @method_decorator(cache_page(60*60*2))
+    # Not cached: the result is specific to the requesting user.
     def get(self, *args, **kwargs):
         return super().get(*args, **kwargs)
